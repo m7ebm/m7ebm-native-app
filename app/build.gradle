@@ -6,11 +6,24 @@ android {
         applicationId 'com.m7ebm.menu'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+    }
+    signingConfigs {
+        release {
+            storeFile file('signing.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'QVLTULhl8cv6'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'm7ebm'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'QVLTULhl8cv6'
+        }
     }
     buildTypes {
-        release { minifyEnabled false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug { }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
