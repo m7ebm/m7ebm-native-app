@@ -11,21 +11,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        try {
-            val wv = WebView(this)
-            webView = wv
-            setContentView(wv)
-            val settings: WebSettings = wv.settings
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.useWideViewPort = true
-            settings.loadWithOverviewMode = true
-            settings.userAgentString = "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
-            wv.webViewClient = WebViewClient()
-            wv.loadUrl("https://m7ebm.m7ebm.workers.dev/")
-        } catch (e: Exception) {
-            android.util.Log.e("m7ebm", "onCreate crash", e)
-        }
+        setContentView(R.layout.activity_main)
+        val wv = findViewById<WebView>(R.id.webview)
+        webView = wv
+        val settings: WebSettings = wv.settings
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.useWideViewPort = true
+        settings.loadWithOverviewMode = true
+        settings.userAgentString = "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+        wv.webViewClient = WebViewClient()
+        wv.loadUrl("https://m7ebm.m7ebm.workers.dev/")
     }
 
     override fun onBackPressed() {
