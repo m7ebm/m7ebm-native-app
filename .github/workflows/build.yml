@@ -12,14 +12,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Setup Gradle
+      - name: Build APK
         uses: gradle/gradle-build-action@v3
         with:
-          gradle-version: '8.5'
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
+          arguments: assembleDebug
+          setup-android-sdk: true
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
