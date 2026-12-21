@@ -1,7 +1,9 @@
 package com.m7ebm.menu
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -13,6 +15,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         try {
             super.onCreate(savedInstanceState)
+            CrashLogger.append(this, "onCreate start")
             setContentView(R.layout.activity_main)
             val wv = findViewById<WebView>(R.id.webview)
             webView = wv
@@ -22,22 +25,31 @@ class MainActivity : AppCompatActivity() {
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             wv.webViewClient = object : WebViewClient() {
-                override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
-                    // Recover from renderer death instead of crashing the whole app
+                override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                    CrashLogger.append(applicationContext, "onRenderProcessGone crashed=" + detail?.didCrash())
                     view?.destroy()
                     finish()
                     return true
                 }
             }
+            CrashLogger.append(this, "loading url")
             wv.loadUrl("https://m7ebm.m7ebm.workers.dev/")
         } catch (e: Throwable) {
+            val log = CrashLogger.dump(this, e)
             try {
                 AlertDialog.Builder(this)
-                    .setTitle("Crash")
-                    .setMessage(e.toString() + "\n\n" + android.util.Log.getStackTraceString(e))
-                    .setPositiveButton("OK", null)
+                    .setTitle("خطأ في التطبيق")
+                    .setMessage(log.take(1500))
+                    .setPositiveButton("مشاركة") { _, _ ->
+                        val i = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, log)
+                        }
+                        startActivity(Intent.createChooser(i, "إرسال سجل الخطأ"))
+                    }
+                    .setNegativeButton("إغلاق", null)
                     .show()
-            } catch (ignored: Throwable) { }
+            } catch (_: Throwable) { }
         }
     }
 
